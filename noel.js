@@ -16,13 +16,13 @@
   const NB = '\u00A0';
   const T = {
     fr: { t: 'Noël au Hub', c: `Noël : -20${NB}% sur le bot et les formations`, d: `-20${NB}% sur le bot (1er mois) et les formations avec le code`, end: 'Fin dans', copy: 'Copier le code', ok: 'Copié !', first: '1er mois', then: 'puis', mo: '/mois', j: 'j',
-      big: `-20${NB}% sur tout`, sub: `Jusqu'au 25 décembre à 23h59`, auto: 'Déjà rempli au paiement', elite: 'Bot Vinted Elite', eliteS: 'le 1er mois', form: 'Formations', dès: 'dès', av: 'Avancée à' },
+      big: `-20${NB}% sur tout`, sub: `Jusqu'au 25 décembre à 23h59`, auto: 'Déjà rempli au paiement', aide: `Code ${CODE} déjà rempli. Si le prix n'a pas baissé au paiement, touche «${NB}Ajouter un code promotionnel${NB}».`, elite: 'Bot Vinted Elite', eliteS: 'le 1er mois', form: 'Formations', dès: 'dès', av: 'Avancée à' },
     en: { t: 'Christmas at the Hub', c: 'Christmas: 20% off the bot and the courses', d: '20% off the bot (first month) and the courses with code', end: 'Ends in', copy: 'Copy the code', ok: 'Copied!', first: 'first month', then: 'then', mo: '/month', j: 'd',
-      big: '20% off everything', sub: 'Until 25 December, 11:59 pm (Paris)', auto: 'Already filled in at checkout', elite: 'Vinted bot Elite', eliteS: 'first month', form: 'Courses', dès: 'from', av: 'Advanced:' },
+      big: '20% off everything', sub: 'Until 25 December, 11:59 pm (Paris)', auto: 'Already filled in at checkout', aide: `Code ${CODE} is already filled in. If the price hasn't dropped at checkout, tap “Add code”.`, elite: 'Vinted bot Elite', eliteS: 'first month', form: 'Courses', dès: 'from', av: 'Advanced:' },
     es: { t: 'Navidad en el Hub', c: `Navidad: -20${NB}% en el bot y las formaciones`, d: `-20${NB}% en el bot (1.er mes) y las formaciones con el código`, end: 'Termina en', copy: 'Copiar el código', ok: '¡Copiado!', first: '1.er mes', then: 'luego', mo: '/mes', j: 'd',
-      big: `-20${NB}% en todo`, sub: 'Hasta el 25 de diciembre a las 23:59', auto: 'Ya aplicado en el pago', elite: 'Bot Vinted Elite', eliteS: '1.er mes', form: 'Formaciones', dès: 'desde', av: 'Avanzada:' },
+      big: `-20${NB}% en todo`, sub: 'Hasta el 25 de diciembre a las 23:59', auto: 'Ya aplicado en el pago', aide: `El código ${CODE} ya está puesto. Si el precio no ha bajado al pagar, toca el botón para añadir un código.`, elite: 'Bot Vinted Elite', eliteS: '1.er mes', form: 'Formaciones', dès: 'desde', av: 'Avanzada:' },
     it: { t: 'Natale nel Hub', c: `Natale: -20${NB}% sul bot e sui corsi`, d: `-20${NB}% sul bot (1° mese) e sui corsi con il codice`, end: 'Finisce tra', copy: 'Copia il codice', ok: 'Copiato!', first: '1° mese', then: 'poi', mo: '/mese', j: 'g',
-      big: `-20${NB}% su tutto`, sub: 'Fino al 25 dicembre alle 23:59', auto: 'Già inserito al pagamento', elite: 'Bot Vinted Elite', eliteS: '1° mese', form: 'Corsi', dès: 'da', av: 'Avanzato:' },
+      big: `-20${NB}% su tutto`, sub: 'Fino al 25 dicembre alle 23:59', auto: 'Già inserito al pagamento', aide: `Il codice ${CODE} è già inserito. Se al pagamento il prezzo non è sceso, tocca il pulsante per aggiungere un codice.`, elite: 'Bot Vinted Elite', eliteS: '1° mese', form: 'Corsi', dès: 'da', av: 'Avanzato:' },
   };
   const lang = (document.documentElement.lang || 'fr').slice(0, 2);
   const L = T[lang] || T.fr;
@@ -44,6 +44,8 @@
   @media (max-width:480px){.btn-price .bf-old{display:none}}
   .bf-old{opacity:.55;font-weight:500;font-size:.72em;margin-right:.35em;text-decoration-thickness:2px}
   .bf-tag{display:inline-block;margin-top:6px;font:700 11.5px/1 Poppins,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#04131A;background:#03D2B6;border-radius:7px;padding:5px 8px}
+  p.nl-aide,.final p.nl-aide{margin:12px 0 0;max-width:36em;font-size:13px;line-height:1.45;font-weight:500;color:#A9CFCB}
+  .final p.nl-aide{margin-inline:auto}
   .nl-card{width:100%;margin:26px 0 -14px;border-radius:24px;overflow:hidden;background:#062229;border:1.5px solid rgba(3,210,182,.6);box-shadow:0 14px 44px rgba(0,0,0,.45)}
   .nl-photo{position:relative;aspect-ratio:16/10;background:#04131A url(/noel26.webp) center/cover}
   .nl-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,19,26,.72) 0,rgba(4,19,26,.38) 46%,rgba(4,19,26,0) 66%),linear-gradient(0deg,#062229 0,rgba(6,34,41,0) 34%)}
@@ -164,6 +166,14 @@
       const u = new URL(a.href); u.searchParams.set('prefilled_promo_code', CODE);
       a.setAttribute('href', u.toString());
       undo.push(() => a.setAttribute('href', href));
+    });
+
+    // Stripe applique le code tout seul, mais pas à tous les coups (vu le 24/12) : on dit quoi faire à côté de chaque bouton
+    document.querySelectorAll('.ctas,.plan,.xd-foot').forEach((box) => {
+      const a = box.querySelector(':scope > a[href*="prefilled_promo_code"]'); if (!a) return;
+      const p = document.createElement('p');
+      p.className = 'nl-aide'; p.setAttribute('data-i18n-skip', ''); p.textContent = L.aide;
+      (box.classList.contains('plan') ? a : box).after(p); undo.push(() => p.remove());
     });
 
     tick();
