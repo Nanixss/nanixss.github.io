@@ -44,7 +44,7 @@
   @media (max-width:480px){.btn-price .bf-old{display:none}}
   .bf-old{opacity:.55;font-weight:500;font-size:.72em;margin-right:.35em;text-decoration-thickness:2px}
   .bf-tag{display:inline-block;margin-top:6px;font:700 11.5px/1 Poppins,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#04131A;background:#03D2B6;border-radius:7px;padding:5px 8px}
-  .nl-card{width:100%;border-radius:24px;overflow:hidden;background:#062229;border:1.5px solid rgba(3,210,182,.6);box-shadow:0 14px 44px rgba(0,0,0,.45)}
+  .nl-card{width:100%;margin:26px 0 -14px;border-radius:24px;overflow:hidden;background:#062229;border:1.5px solid rgba(3,210,182,.6);box-shadow:0 14px 44px rgba(0,0,0,.45)}
   .nl-photo{position:relative;aspect-ratio:16/10;background:#04131A url(/noel26.webp) center/cover}
   .nl-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,19,26,.72) 0,rgba(4,19,26,.38) 46%,rgba(4,19,26,0) 66%),linear-gradient(0deg,#062229 0,rgba(6,34,41,0) 34%)}
   .nl-txt{position:absolute;z-index:1;left:18px;top:18px;right:36%}
@@ -105,7 +105,7 @@
       + `<div class="nl-info"><span class="nl-end">${L.end} <b></b></span>${L.auto}</div></div>`
       + `<div class="nl-go"><a href="elite/" data-k="noel-elite"><b>${L.elite}</b><span class="nl-p">${eur('19,99')}</span><small><s>${eur('24,99')}</s>${L.eliteS}</small></a>`
       + `<a href="formation/" data-k="noel-formation"><b>${L.form}</b><span class="nl-p"><i>${L.dès}</i> ${eur('39,99')}</span><small>${L.av} ${eur('319,92')}</small></a></div></div>`;
-    links.prepend(c); undo.push(() => c.remove());
+    links.before(c); undo.push(() => c.remove()); // avant la liste, pas dedans : la traduction du site prend la liste d'un bloc
     copier(c.querySelector('.nl-code'));
   }
 
@@ -119,7 +119,7 @@
 
     document.querySelectorAll('[data-bf]').forEach((el) => {
       const html = el.innerHTML;
-      el.innerHTML = `<s class="bf-old">${html}</s>${loc(el.dataset.bf)}` + (el.hasAttribute('data-bf-first') ? ` ${L.first}` : '');
+      el.innerHTML = `<s class="bf-old">${loc(html.replace(/&nbsp;/g, NB))}</s>${loc(el.dataset.bf)}` + (el.hasAttribute('data-bf-first') ? ` ${L.first}` : '');
       el.setAttribute('data-i18n-skip', '');
       undo.push(() => { el.innerHTML = html; el.removeAttribute('data-i18n-skip'); });
     });
