@@ -217,11 +217,17 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  // ---------- Boucle : 60 images par seconde au plus, moitié moins sur téléphone quand rien ne bouge, définition réduite si l'appareil peine ----------
-  let raf = 0, passe = 0, lent = 0;
+  // ---------- Boucle : 60 images par seconde au plus, moitié moins sur téléphone quand rien ne bouge ----------
+  // Si l'appareil peine, la définition du fond baisse. Si ça n'accélère rien (écran bridé, économie d'énergie), elle remonte. Si c'est encore bien trop lent, le fond laisse la place au dégradé.
+  const SEUIL = LOW ? 42 : 30; let raf = 0, passe = 0, nb = 0, somme = 0, etape = 0, repere = 0, q0 = q;
+  const adapter = (dt) => {
+    somme += Math.min(dt, 1000); if (++nb < 45 && (somme < 1500 || nb < 4)) return; const m = somme / nb; nb = somme = 0;
+    if (etape === 1) { if (m > 75) { pret = false; cv.style.opacity = 0; } else if (m > repere * .85) { q = q0; etape = 3; } else { repere = m; q = Math.min(1, q0); etape = 2; } }
+    else if (etape === 2) { if (m > Math.max(repere * 1.2, SEUIL)) q = .75; etape = 3; }
+    else if (m > (etape ? Math.max(SEUIL, repere * 1.4) : SEUIL)) { repere = m; q0 = q; q = Math.min(.75, q); etape = 1; }
+  };
   const boucle = (now) => {
-    raf = 0; if (document.hidden || !pret) return; raf = requestAnimationFrame(boucle); const dt = now - passe; passe = now;
-    if (dt > (LOW ? 42 : 30) && dt < 400) lent++; else lent = Math.max(0, lent - .5); if (lent > 40 && q > .75) { q -= .25; lent = 0; }
+    raf = 0; if (document.hidden || !pret) return; raf = requestAnimationFrame(boucle); if (now - debut > 1500) adapter(now - passe); passe = now;
     if (now - avant < (LOW && now - geste > 1500 ? 30 : 13)) return; image(now);
   };
   const lancer = () => { if (!pret) return; if (RM) { if (figer) figer(); return; } if (!raf) { avant = passe = performance.now(); if (!debut) debut = avant; raf = requestAnimationFrame(boucle); } };
