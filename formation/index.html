@@ -593,7 +593,7 @@
     .bar.on{transform:none}
     .bar .p{font-size:12.5px;color:var(--text-2);line-height:1.3}
     .bar .p b{display:block;color:var(--text);font-size:15.5px}
-    .bar .btn{margin-left:auto;padding:13px 18px;font-size:15px}
+    .bar .btn{margin-left:auto;padding:13px 18px;font-size:15px;flex:0 0 auto;white-space:nowrap}
     .logo-slot{width:min(28vh,240px)}
     .final{padding-bottom:48px}
   }
@@ -750,8 +750,8 @@
 
   /* ---------- aperçu des cotes ---------- */
   .cotes-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(36px,6vw,90px);align-items:center}
-  .ck-stats{list-style:none;margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .ck-stats li{padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--text-2);line-height:1.35}
+  .ck-stats{list-style:none;margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+  .ck-stats li{flex:1 1 90px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--text-2);line-height:1.35}
   .ck-stats b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.03em;color:var(--text)}
   .consoles{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .consoles li{list-style:none;padding:10px 12px;border-radius:14px;background:rgba(6,34,41,.72);border:1px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.25;letter-spacing:.01em}
@@ -915,7 +915,7 @@
   .shot img{display:block;width:100%;height:auto}
   .shot figcaption{padding:7px 12px;font-size:12px;color:var(--text-3)}
   .preuves .note{margin-top:8px;font-size:13px;color:var(--text-3)}
-  @media (max-width:600px){.shots{columns:auto;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.shots::-webkit-scrollbar{display:none}.shot{flex:0 0 82%;scroll-snap-align:center;margin:0}.preuves .head-hint{display:block}}
+  @media (max-width:600px){.shots{columns:auto;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:calc(-1*clamp(16px,4vw,32px));padding-inline:clamp(16px,4vw,32px);scrollbar-width:none}.shots::-webkit-scrollbar{display:none}.shot{flex:0 0 82%;scroll-snap-align:center;margin:0}.preuves .head-hint{display:block}}
 
   /* avis qui défilent */
   .rv-rows{margin-top:46px;display:flex;flex-direction:column;gap:18px;margin-inline:calc(50% - 50vw);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
